@@ -1,7 +1,8 @@
 import utils.docker.Constrant;
 def call(){
     sh """
-    whoami ${Constrant.EMAIL_MESSAGE}
+    ${Constrant.EMAIL_MESSAGE}
+    whoami
     curl ifconfig.me
     echo "welcome to Shared Libary"
     """
