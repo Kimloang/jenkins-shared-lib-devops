@@ -1,6 +1,6 @@
 import utils.docker.Constrant;
 def call(){
-    scritpt{
+    script{
     ${Constrant.EMAIL_MESSAGE}
     sh """
     whoami
