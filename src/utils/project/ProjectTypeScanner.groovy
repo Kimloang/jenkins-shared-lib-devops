@@ -41,4 +41,8 @@ class ProjectTypeScanner implements Serializable {
         return steps.fileExists(joinPath(dir, fileName))
     }
 
-    private String joinPath(String dir,
+    private String joinPath(String dir, String fileName) {
+        String cleanDir = dir.replaceAll('/+$', '')
+        return (cleanDir == '.' || cleanDir.isEmpty()) ? fileName : "${cleanDir}/${fileName}"
+    }
+}
