@@ -1,60 +1,24 @@
-def call(Map args = [:]) {
-    String msg = args?.message?.toString()?.trim()
-    String botCred = normalizeBlankToNull(args?.botTokenCred)
-    String chatCred = normalizeBlankToNull(args?.chatIdCred)
-    String mode = args?.containsKey('parseMode') ? normalizeBlankToNull(args?.parseMode) : 'HTML'
+// vars/sendTelegramMessage.groovy
 
-    call(msg, botCred, chatCred, mode)
-}
-
-def call(
-    String message,
-    String botTokenCred = null,
-    String chatIdCred = null,
-    String parseMode = 'HTML'
-) {
-    def steps = this
-
-    String cleanMessage = message?.trim()
-    if (!cleanMessage) {
-        steps.error("sendTelegramMessage: message cannot be empty")
-    }
-
-    String resolvedBotTokenCred = normalizeBlankToNull(botTokenCred) ?: 'BOT_TOKEN'
-    String resolvedChatIdCred   = normalizeBlankToNull(chatCred ?: chatIdCred) ?: 'CHAT_ID'
-    String resolvedParseMode    = normalizeBlankToNull(parseMode)
-
-    steps.withCredentials([
-        steps.string(credentialsId: resolvedBotTokenCred, variable: 'BOT_TOKEN'),
-        steps.string(credentialsId: resolvedChatIdCred, variable: 'CHAT_ID')
+def call(String message) {
+    withCredentials([
+        string(credentialsId: 'telegram-bot-token', variable: 'BOT_TOKEN'),
+        string(credentialsId: 'telegram-chat-id',   variable: 'CHAT_ID')
     ]) {
-        def parseModeArg = resolvedParseMode ? "--data-urlencode \"parse_mode=${resolvedParseMode}\"" : ""
+        def url = new URL("https://api.telegram.org/bot${env.BOT_TOKEN}/sendMessage")
+        def conn = url.openConnection()
+        conn.setRequestMethod("POST")
+        conn.setDoOutput(true)
+        conn.setRequestProperty("Content-Type", "application/x-www-form-urlencoded")
 
-        steps.sh """
-            set -euo pipefail
-            curl -sS -X POST "https://api.telegram.org/bot\${BOT_TOKEN}/sendMessage" \
-                --data-urlencode "chat_id=\${CHAT_ID}" \
-                --data-urlencode "text=${escapeForDoubleQuotes(cleanMessage)}" \
-                ${parseModeArg} \
-                | grep -q '"ok":true'
-        """
+        def body = "chat_id=${URLEncoder.encode(env.CHAT_ID, 'UTF-8')}" +
+                   "&text=${URLEncoder.encode(message, 'UTF-8')}" +
+                   "&parse_mode=Markdown"
+
+        conn.outputStream.withWriter("UTF-8") { it << body }
+
+        def code = conn.responseCode
+        def resp = code < 400 ? conn.inputStream.text : conn.errorStream.text
+        echo "Telegram [${code}]: ${resp}"
     }
-}
-
-@NonCPS
-private String normalizeBlankToNull(Object value) {
-    if (value == null) {
-        return null
-    }
-    String trimmed = value.toString().trim()
-    return trimmed.isEmpty() ? null : trimmed
-}
-
-@NonCPS
-private String escapeForDoubleQuotes(String value) {
-    return value
-        .replace('\\', '\\\\')
-        .replace('"', '\\"')
-        .replace('$', '\\$')
-        .replace('`', '\\`')
 }
