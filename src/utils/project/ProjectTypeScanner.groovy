@@ -2,7 +2,7 @@ package utils.project
 
 import groovy.json.JsonSlurper
 
-class ProjectTypeScanners implements Serializable {
+class ProjectTypeScanner implements Serializable {
 
     private final def steps
 
@@ -14,7 +14,7 @@ class ProjectTypeScanners implements Serializable {
             String baseDir = '.',
             String resourcePath = 'project-detection-rules.json'
     ) {
-        print "it used this"
+        
         String jsonContent = steps.libraryResource(resourcePath)
         return detectProjectFromJsonText(jsonContent, baseDir)
     }
