@@ -10,6 +10,7 @@ def call(Map args = [:]){
             string(credentialsId: 'BOT_TOKEN', variable: 'BOT_TOKEN'),
             string(credentialsId: 'BAT_GROUP_ID', variable: 'CHAT_ID')
     ]) {
+        println ${CHAT_ID}
         def parseModeArg = "--data-urlencode \"parse_mode=HTML\""
         sh """
             set -euo pipefail
