@@ -1,5 +1,3 @@
-// vars/sendTelegramMessage.groovy
-
 def call(String message) {
     withCredentials([
         string(credentialsId: 'BOT_TOKEN', variable: 'BOT_TOKEN'),
