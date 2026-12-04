@@ -1,32 +1,25 @@
+// src/utils/project/ProjectTypeScanner.groovy
 package utils.project
-
-import groovy.json.JsonSlurper
 
 class ProjectTypeScanner implements Serializable {
 
     private final def steps
 
+    private static final List<Map> RULES = [
+            [type: 'maven',  language: 'java',       markers: ['pom.xml']],
+            [type: 'gradle', language: 'java',       markers: ['build.gradle', 'build.gradle.kts', 'settings.gradle', 'settings.gradle.kts']],
+            [type: 'nodejs', language: 'javascript', markers: ['package.json']]
+    ]
+
     ProjectTypeScanner(def steps) {
         this.steps = steps
     }
 
-    Map<String, String> detectProject(String baseDir = '.', String resourcePath = 'project-detection-rules.json') {
-        String jsonContent = steps.libraryResource(resourcePath)
-        return detectProjectFromJsonText(jsonContent, baseDir)
-    }
-
-    Map<String, String> detectProjectFromJsonText(String jsonContent, String baseDir = '.') {
-        if (!jsonContent?.trim()) {
-            steps.error("detectProjectFromJsonText: rule content cannot be empty")
-        }
-
-        Map parsed = parseJson(jsonContent)
-        List<Map> rules = (parsed?.rules ?: []) as List<Map>
+    Map<String, String> detectProject(String baseDir = '.') {
         String targetDir = baseDir?.trim() ?: '.'
 
-        for (Map rule : rules) {
-            List<String> markers = (rule.markers ?: []) as List<String>
-            for (String marker : markers) {
+        for (Map rule : RULES) {
+            for (String marker : (rule.markers as List<String>)) {
                 if (fileExistsIn(targetDir, marker)) {
                     return [
                             type     : rule.type as String,
@@ -44,17 +37,8 @@ class ProjectTypeScanner implements Serializable {
         ]
     }
 
-    @NonCPS
-    private Map parseJson(String text) {
-        return new JsonSlurper().parseText(text) as Map
-    }
-
     private boolean fileExistsIn(String dir, String fileName) {
         return steps.fileExists(joinPath(dir, fileName))
     }
 
-    private String joinPath(String dir, String fileName) {
-        String cleanDir = dir.replaceAll('/+$', '')
-        return (cleanDir == '.' || cleanDir.isEmpty()) ? fileName : "${cleanDir}/${fileName}"
-    }
-}
+    private String joinPath(String dir,
