@@ -1,5 +1,6 @@
-// src/utils/project/ProjectTypeScanner.groovy
 package utils.project
+
+import groovy.json.JsonSlurper
 
 class ProjectTypeScanner implements Serializable {
 
@@ -11,18 +12,18 @@ class ProjectTypeScanner implements Serializable {
 
     Map<String, String> detectProject(
             String baseDir = '.',
-            String resourcePath = 'project-detection-rules.yml'
+            String resourcePath = 'project-detection-rules.json'
     ) {
-        String yamlContent = steps.libraryResource(resourcePath)
-        return detectProjectFromYamlText(yamlContent, baseDir)
+        String jsonContent = steps.libraryResource(resourcePath)
+        return detectProjectFromJsonText(jsonContent, baseDir)
     }
 
-    Map<String, String> detectProjectFromYamlText(String yamlContent, String baseDir = '.') {
-        if (!yamlContent?.trim()) {
-            steps.error("detectProjectFromYamlText: YAML rule content cannot be empty")
+    Map<String, String> detectProjectFromJsonText(String jsonContent, String baseDir = '.') {
+        if (!jsonContent?.trim()) {
+            steps.error("detectProjectFromJsonText: rule content cannot be empty")
         }
 
-        Map parsed = steps.readYaml(text: yamlContent) as Map
+        Map parsed = parseJson(jsonContent)
         List<Map> rules = (parsed?.rules ?: []) as List<Map>
         String targetDir = baseDir?.trim() ?: '.'
 
@@ -44,6 +45,11 @@ class ProjectTypeScanner implements Serializable {
                 language : 'unknown',
                 buildFile: ''
         ]
+    }
+
+    @NonCPS
+    private Map parseJson(String text) {
+        return new JsonSlurper().parseText(text) as Map
     }
 
     private boolean fileExistsIn(String dir, String fileName) {
