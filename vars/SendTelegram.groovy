@@ -1,12 +1,11 @@
-def call(String message,
-         String botTokenCred = null,
-         String chatIdCred = null){
-    println "test"
-    if (!message?.trim()) {
+def call(Map args = [:]){
+    String msg = args.message?.toString()?.trim()
+    String botCred = args.botTokenCred?.toString()?.trim() ?: null
+    String chatCred = args.chatIdCred?.toString()?.trim() ?: null
+    String mode = args.containsKey('parseMode') ? (args.parseMode?.toString()?.trim() ?: null) : 'HTML'
+    if (!msg?.trim()) {
         error("sendTelegramMessage: message cannot be empty")
     }
-    String resolvedBotTokenCred = botTokenCred?.trim() ?: 'TELEGRAM_BOT_TOKEN'
-    String resolvedChatIdCred   = chatIdCred?.trim()   ?: 'TELEGRAM_CHAT_ID'
     withCredentials([
             string(credentialsId: resolvedBotTokenCred, variable: 'BOT_TOKEN'),
             string(credentialsId: resolvedChatIdCred, variable: 'CHAT_ID')
