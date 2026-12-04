@@ -68,7 +68,6 @@ class ProjectTypeScanner implements Serializable {
         Map deps = [:]
         deps.putAll((pkg.dependencies ?: [:]) as Map)
         deps.putAll((pkg.devDependencies ?: [:]) as Map)
-
         for (Map sig : FRONTEND_SIGNATURES) {
             for (String dep : (sig.deps as List<String>)) {
                 if (deps.containsKey(dep)) {
@@ -78,7 +77,6 @@ class ProjectTypeScanner implements Serializable {
         }
         return null
     }
-
     @NonCPS
     private Map parseJson(String text) {
         return new JsonSlurper().parseText(text) as Map
