@@ -10,11 +10,7 @@ class ProjectTypeScanner implements Serializable {
         this.steps = steps
     }
 
-    Map<String, String> detectProject(
-            String baseDir = '.',
-            String resourcePath = 'project-detection-rules.json'
-    ) {
-        
+    Map<String, String> detectProject(String baseDir = '.', String resourcePath = 'project-detection-rules.json') {
         String jsonContent = steps.libraryResource(resourcePath)
         return detectProjectFromJsonText(jsonContent, baseDir)
     }
