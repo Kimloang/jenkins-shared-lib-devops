@@ -7,8 +7,8 @@ def call(Map args = [:]){
         error("sendTelegramMessage: message cannot be empty")
     }
     withCredentials([
-            string(credentialsId: resolvedBotTokenCred, variable: 'BOT_TOKEN'),
-            string(credentialsId: resolvedChatIdCred, variable: 'CHAT_ID')
+            string(credentialsId: 'BOT_TOKEN', variable: 'BOT_TOKEN'),
+            string(credentialsId: 'BAT_GROUP_ID', variable: 'CHAT_ID')
     ]) {
         def parseModeArg = "--data-urlencode \"parse_mode=HTML\""
         sh """
