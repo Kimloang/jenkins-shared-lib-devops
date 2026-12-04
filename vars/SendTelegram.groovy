@@ -20,8 +20,8 @@ def call(
         steps.error("sendTelegramMessage: message cannot be empty")
     }
 
-    String resolvedBotTokenCred = normalizeBlankToNull(botTokenCred) ?: 'TELEGRAM_BOT_TOKEN'
-    String resolvedChatIdCred   = normalizeBlankToNull(chatCred ?: chatIdCred) ?: 'TELEGRAM_CHAT_ID'
+    String resolvedBotTokenCred = normalizeBlankToNull(botTokenCred) ?: 'BOT_TOKEN'
+    String resolvedChatIdCred   = normalizeBlankToNull(chatCred ?: chatIdCred) ?: 'CHAT_ID'
     String resolvedParseMode    = normalizeBlankToNull(parseMode)
 
     steps.withCredentials([
