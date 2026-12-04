@@ -14,6 +14,7 @@ class ProjectTypeScanner implements Serializable {
             String baseDir = '.',
             String resourcePath = 'project-detection-rules.json'
     ) {
+        print "it used this"
         String jsonContent = steps.libraryResource(resourcePath)
         return detectProjectFromJsonText(jsonContent, baseDir)
     }
