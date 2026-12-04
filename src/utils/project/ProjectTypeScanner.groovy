@@ -2,7 +2,7 @@ package utils.project
 
 import groovy.json.JsonSlurper
 
-class ProjectTypeScanner implements Serializable {
+class ProjectTypeScanners implements Serializable {
 
     private final def steps
 
