@@ -1,7 +1,7 @@
-import utils.docker.Constrant;
+import utils.docker.Constraint
 def call(){
+    printf " Data is ${Constraint.EMAIL_MESSAGE}"
     script{
-    ${Constrant.EMAIL_MESSAGE}
     sh """
     whoami
     curl ifconfig.me
