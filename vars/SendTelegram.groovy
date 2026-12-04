@@ -2,8 +2,8 @@
 
 def call(String message) {
     withCredentials([
-        string(credentialsId: 'telegram-bot-token', variable: 'BOT_TOKEN'),
-        string(credentialsId: 'telegram-chat-id',   variable: 'CHAT_ID')
+        string(credentialsId: 'BOT_TOKEN', variable: 'BOT_TOKEN'),
+        string(credentialsId: 'CHAT_ID',   variable: 'CHAT_ID')
     ]) {
         def url = new URL("https://api.telegram.org/bot${env.BOT_TOKEN}/sendMessage")
         def conn = url.openConnection()
